@@ -60,7 +60,7 @@ transformed parameters {
     // Population probabilities, w/ climate effect, w/o nonresponse
     vector[n_demo_cats] zeta = rep_vector(0, n_demo_cats);
     zeta[n_demo_cats] = beta_climate * theta[d];
-    vector[n_demo_cats] pop_probs = softmax(log(gamma) + zeta);
+    vector[n_demo_cats] pop_probs = softmax(log(gamma) + zeta); // pi_l; see details in `unbalance_pop()`
     
     // Adjust for nonresponse
     vector[n_demo_cats] resp_probs = pop_probs .* rho;
@@ -71,7 +71,7 @@ model {
   vector[N] mu; // Expected value of individual's climate report
   
   // Priors
-  gamma ~ dirichlet([2, 2, 2]');
+  gamma ~ dirichlet([6, 3.5, 0.5]');
   beta_climate ~ normal(0, 1);
   rho ~ dirichlet([2, 2, 2]');
   

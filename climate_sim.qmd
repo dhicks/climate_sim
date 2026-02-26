@@ -101,7 +101,7 @@ To model this, we represent each respondent's demographic group membership as
 where
 
 - $\gamma^{\mathrm{dept}}_k$ is the expected demographic distribution among respondents from department $k$: simplex-normalized product of the true demographic distribution of department $k$ ($\pi_k$; "missingness" #1) and response rate across demographics groups $l$ ($\rho_l$; "missingness" #2)
-- $\pi_k$ is the true demographic distribution of department $k$, accounting for both the "background" demographic distribution ($\gamma_l$) and the effect of department $k$'s climate on group $l$ ($\zeta_{k,l}$, "missingness" #1)
+- $\pi_k$ is the true demographic distribution of department $k$, accounting for both the "background" demographic distribution ($\gamma_l$) and the effect of department $k$'s climate on group $l$ ($\zeta_{k,l}$, "missingness" #1). These are combined first as $\gamma_l \times \exp(\zeta_{k,l})$ and then normalized, which is equivalent to $\mathrm{softmax}(\log(\gamma_l) + \zeta_{k,l})$. 
 - $\zeta_{k,l}$ is the product of the effect of climate on group $l$ ($\beta_l$; "missingness" #1) and department $k$'s climate ($\theta_k$)
 - $\gamma_l$ is the "background" demographic distribution across the entire population, independent of any climate effects (without "missingness" #1)
 - $\rho_l$ is the response rate across demographic groups $l$ ("missingness" #2)

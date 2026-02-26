@@ -66,7 +66,10 @@ sim = simulate_population(
 #' @param df Input dataframe
 #' @param target_prop Target proportions for each demographic group
 #' @param climate_effect Impact of climate on presence of demographic group (positive values mean worse climate reduces presence of group)
-#' @param ... Parameters passed to `slice_sample()`
+#' @param ... Parameters passed to `slice_sample()`, e.g., `n` to set output size
+#' @details
+#' Target proportions are combined with climate effects first as `target_prop * exp(climate_effect * climate)`, then normalizing. This is equivalent to `softmax(log(target_prop) + climate_effect * climate)`.
+#'
 unbalance_pop = function(
       df,
       target_prop = c(.6, .35, .05),
@@ -78,15 +81,12 @@ unbalance_pop = function(
             mutate(
                   weight = case_match(
                         demo,
-                        'demoA' ~ exp(
-                              log(target_prop[1]) + climate_effect[1] * climate
-                        ),
-                        'demoB' ~ exp(
-                              log(target_prop[2]) + climate_effect[2] * climate
-                        ),
-                        'demoC' ~ exp(
-                              log(target_prop[3]) + climate_effect[3] * climate
-                        ),
+                        'demoA' ~ target_prop[1] *
+                              exp(climate_effect[1] * climate),
+                        'demoB' ~ target_prop[2] *
+                              exp(climate_effect[2] * climate),
+                        'demoC' ~ target_prop[3] *
+                              exp(climate_effect[3] * climate),
                   )
             ) |>
             group_by(dept) |>
@@ -154,7 +154,7 @@ dataf |>
 # Fit multilevel model: stan ----
 cli_h1('Fitting model')
 model = cmdstan_model(
-      here('sim_data', 'stan', 'unbalanced.stan'),
+      here('stan', 'unbalanced.stan'),
       pedantic = TRUE
 )
 
