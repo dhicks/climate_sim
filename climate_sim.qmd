@@ -1,0 +1,123 @@
+- Climate surveys in general
+    - Work/learning environment for members of marginalized groups
+    - [ex](https://sexualmisconduct.umich.edu/wp-content/uploads/2019-um-aau-survey-tables.pdf)
+
+- Groups of interest for this survey
+    - within academic philosophy departments in US, Canada, and UK
+    - trans, nonbinary, genderqueer (TNBGQ)
+    - tentative: racial and ethnic minorities (includes East and South Asian)
+    - tentative: ESL
+
+- Problem: Some of these minority groups are very, very small
+    - Survey everyone about their perceptions of climate for the groups of interest
+    - Model biased perceptions of dominant groups in drawing inferences
+
+- Work done so far
+    - Fake data simulation to proof-of-concept analytical approach
+    - Sampling frame: email addresses from 5 years of journal article metadata
+
+- Next steps
+    - Stress-testing simulated data
+    - Survey questions
+    - Prepare ethics review documents 
+
+
+# Model design
+
+(Here we're focusing on the TNBGQ case; others will work similarly with varying numbers of demographic groups)
+
+- estimand: $$\theta_k = \alpha + \alpha^{state}_{j[k]} + \alpha^{dept}_{k}$$ where
+    - $\alpha$ is "baseline" or "background" climate
+    - $\alpha^{state}_j$ is state-level contribution to climate
+        - US states and territories; Canadian provinces; UK TBD
+    - $\alpha^{dept}_k$ is university+department-level contribution
+
+- systematic error: plausible that dominant groups (eg, cis folks) tend to overestimate climate
+    - $u^{demo}_l$ is systematic error for demographic group $l$
+    - *conceptually*: assume $u^{demo}_{TNBGQ} = 0$
+    - *for performance reasons*: index largest group first, set $u^{demo}_{1} = 0$
+        - this means our actual estimand is $$\alpha + \alpha^{state}_{j[k]} + \alpha^{dept}_{k} + u^{demo}_{TNBGQ}$$
+    - possible random slope/interaction w/ state and/or region
+        
+- Bayesian multilevel model, specified as follows: 
+
+    \begin{align}
+    y_{i} &\sim \mathrm{normal}(\alpha + \alpha^{state}_{j[i]} + \alpha^{dept}_{k[i]} + u^{demo}_{l[i]}, \sigma^2) \\
+    \theta_{k} &=  \alpha + \alpha^{state}_{j[k]} + \alpha^{dept}_k\\
+    \alpha &\sim \mathrm{normal}(-2, 10)\\
+    \alpha_{j}^{state} &\sim \mathrm{normal}(0, \sigma_{state}^2) \\
+    \alpha_{k}^{dept} &\sim \mathrm{normal}(0, \sigma_{dept}^2) \\
+    
+    u^{demo}_1 &= 0 \\
+    u^{demo}_l &\sim \mathrm{exponential}(.1) \quad l = 2, \ldots, N_{demo} \\
+    
+    \sigma &\sim \mathrm{exponential}(.1) \\
+    \sigma_{state} &\sim \mathrm{exponential}(.001) \\
+    \sigma_{dept} &\sim \mathrm{exponential}(.001) \\
+    \end{align}
+    
+    where
+    
+    - $i = 1, \ldots, N$ indexes observations/survey respondents
+    - $j = 1, \ldots, N_{state}$ indexes states; $j[i]$ is the state for observation $i$
+    - $k = 1, \ldots, N_{dept}$ indexes departments (nested within states)
+    - $l = 1, \ldots, N_{demo}$ indexes demographic groups (e.g., gender)
+    - $y_i$ is local climate as perceived/estimated by respondent $i$
+        - currently just an unbounded continuous variable
+        - will probably be measured as mean of Likert responses
+    - $\theta_{k}$ is the estimand, the climate at department $k$ within state $j[k]$
+    - $\alpha$ is the "baseline" or "background" climate
+        - switch to a less ad hoc prior once scale for $y$ is figured out
+    - $\alpha^{state}$ and $\alpha^{dept}$ are state- and department-level random effects
+        - have US state law data that can be incorporated
+    - $u^{demo}_l$ is systematic error in perceiving or estimating climate by demographic group $l$
+    
+    - Alec's alternate approach for state to handle depts w/ small Ns 
+        - alpha^state ~ gamma(a, b)
+        - alpha^dept ~ gamma(a, b) <- same a and b as state
+        - a ~ unif(range) or informative, eg, E(gamma) = variance of state means
+
+
+# Two types of demographic "missingness"
+
+We anticipate two types of "missingness" in the data: 
+
+1. TNBGQ individuals are likely to be underrepresented in departments with worse (more negative) climate. 
+2. Response rates will likely differ across demographic groups, independently of climate: lowest for cis men, highest for TNBGQ individuals, and somewhere in the middle for cis women. 
+
+To model this, we represent each respondent's demographic group membership as
+
+\begin{align*}
+    \mathrm{demo}_{l[i]} &\sim \mathrm{categorical}(\gamma^{\mathrm{dept}}_{k[i]})\\
+    \gamma^{\mathrm{dept}}_k &= \mathrm{simplex}_l(\pi_k \rho_l)\\
+    \pi_k &= \mathrm{softmax}_l(\log(\gamma_l) + \zeta_{k,l})\\
+    \zeta_{k,l} &= \beta_l \theta_k\\
+    \gamma_l &\sim \mathrm{dirichlet}(2)\\
+    \rho_l &\sim \mathrm{dirichlet}(2)\\
+    \beta_1 &\sim \mathrm{normal}(0, 1)\\
+    \beta_l &= 0 \quad l \neq 1\\
+\end{align*}
+
+where
+
+- $\gamma^{\mathrm{dept}}_k$ is the expected demographic distribution among respondents from department $k$: simplex-normalized product of the true demographic distribution of department $k$ ($\pi_k$; "missingness" #1) and response rate across demographics groups $l$ ($\rho_l$; "missingness" #2)
+- $\pi_k$ is the true demographic distribution of department $k$, accounting for both the "background" demographic distribution ($\gamma_l$) and the effect of department $k$'s climate on group $l$ ($\zeta_{k,l}$, "missingness" #1)
+- $\zeta_{k,l}$ is the product of the effect of climate on group $l$ ($\beta_l$; "missingness" #1) and department $k$'s climate ($\theta_k$)
+- $\gamma_l$ is the "background" demographic distribution across the entire population, independent of any climate effects (without "missingness" #1)
+- $\rho_l$ is the response rate across demographic groups $l$ ("missingness" #2)
+- $\beta_l$ is the effect of climate on group $l$ ("missingness" #1), and is set to 0 for dominant groups 1 (i.e., TNBGQ climate only affects TNBGQ people)
+
+
+# Next steps for model development
+
+- model improvements
+    - try more informative, asymmetric prior on gamma (pop. demographic distribution)
+        - 60-35-5 is probably too sharp
+        - maybe 6-3.5-5? 
+    - incorporate state law data
+
+- fake data improvements and stress-testing
+    - output on 1-7 (Likert) scale
+    - incorporate ~actual dep't size data
+    - precision of estimates, coverage of 90% posterior intervals at varying (mean) response rates, extreme parameter values
+
