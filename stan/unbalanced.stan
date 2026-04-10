@@ -16,7 +16,7 @@ data {
 parameters {
   simplex[n_demo_cats] gamma; // pop-level demographic dist w/o climate effects
   real beta_climate; // effect of climate on last demographic group
-  simplex[3] rho; // response rates by demographic group
+  simplex[n_demo_cats] rho; // response rates by demographic group
   
   real intercept; // overall intercept or "baseline" climate alpha
   vector[n_demo_cats - 1] u_raw; // demo effects/error for categories 2:n_demo_cats
@@ -73,6 +73,7 @@ model {
   // Priors
   gamma ~ dirichlet([6, 3.5, 0.5]');
   beta_climate ~ normal(0, 1);
+  // todo: values of rho should be independent, not pooled
   rho ~ dirichlet([2, 2, 2]');
   
   intercept ~ normal(-2, 10);
