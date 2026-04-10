@@ -107,6 +107,7 @@ where
 - $\rho_l$ is the response rate across demographic groups $l$ ("missingness" #2)
 - $\beta_l$ is the effect of climate on group $l$ ("missingness" #1), and is set to 0 for dominant groups 1 (i.e., TNBGQ climate only affects TNBGQ people)
 
+- approach based on @TrangucciModelingRacialEthnic2023 (see also @DataUmbrella86LessonsCOVID192023)
 
 # Next steps for model development
 

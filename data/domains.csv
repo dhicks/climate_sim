@@ -1,549 +1,425 @@
-domain,n
-@gmail.com,2054
-@philosophy.ox.ac.uk,120
-@cam.ac.uk,111
-@nyu.edu,82
-@kcl.ac.uk,76
-@uci.edu,75
-@princeton.edu,68
-@ed.ac.uk,66
-@utoronto.ca,61
-@pitt.edu,60
-@nd.edu,59
-@ucl.ac.uk,58
-@lse.ac.uk,54
-@st-andrews.ac.uk,52
-@ucsd.edu,51
-@uchicago.edu,48
-@umich.edu,47
-@bristol.ac.uk,46
-@rutgers.edu,45
-@stanford.edu,44
-@usc.edu,44
-@warwick.ac.uk,44
-@yale.edu,41
-@berkeley.edu,40
-@manchester.ac.uk,40
-@leeds.ac.uk,39
-@mail.utoronto.ca,39
-@mit.edu,37
-@cornell.edu,36
-@durham.ac.uk,36
-@wisc.edu,35
-@columbia.edu,34
-@glasgow.ac.uk,34
-@sheffield.ac.uk,34
-@georgetown.edu,33
-@uwo.ca,33
-@colorado.edu,32
-@duke.edu,32
-@brown.edu,31
-@monash.edu,31
-@soton.ac.uk,30
-@bu.edu,29
-@ucdavis.edu,29
-@utexas.edu,29
-@purdue.edu,28
-@wustl.edu,28
-@york.ac.uk,28
-@fas.harvard.edu,27
-@osu.edu,27
-@uconn.edu,27
-@bham.ac.uk,26
-@nottingham.ac.uk,26
-@syr.edu,26
-@uw.edu,26
-@ub.edu,25
-@yorku.ca,24
-@fordham.edu,23
-@jhu.edu,23
-@ubc.ca,23
-@virginia.edu,23
-@asu.edu,22
-@cardiff.ac.uk,21
-@email.arizona.edu,21
-@exeter.ac.uk,21
-@iu.edu,21
-@umn.edu,21
-@cas.au.dk,20
-@psu.edu,20
-@slu.edu,20
-@unc.edu,20
-@flu.cas.cz,19
-@mcgill.ca,19
-@fsu.edu,18
-@tilburguniversity.edu,18
-@umass.edu,18
-@mail.mcgill.ca,17
-@northwestern.edu,17
-@reading.ac.uk,17
-@tamu.edu,17
-@arizona.edu,16
-@illinois.edu,16
-@sas.upenn.edu,16
-@sussex.ac.uk,16
-@ucalgary.ca,16
-@austin.utexas.edu,15
-@dartmouth.edu,15
-@gradcenter.cuny.edu,15
-@tufts.edu,15
-@u.northwestern.edu,15
-@ualberta.ca,15
-@ucr.edu,15
-@ucsb.edu,15
-@utah.edu,15
-@vt.edu,15
-@wm.edu,15
-@bbk.ac.uk,14
-@bc.edu,14
-@buffalo.edu,14
-@dal.ca,14
-@humnet.ucla.edu,14
-@msu.edu,14
-@philosophy.rutgers.edu,14
-@ufl.edu,14
-@umontreal.ca,14
-@uwaterloo.ca,14
-@auburn.edu,13
-@essex.ac.uk,13
-@lancaster.ac.uk,13
-@rice.edu,13
-@sfu.ca,13
-@stir.ac.uk,13
-@umd.edu,13
-@wfu.edu,13
-@gc.cuny.edu,12
-@ku.edu,12
-@luc.edu,12
-@marquette.edu,12
-@open.ac.uk,12
-@queensu.ca,12
-@stonybrook.edu,12
-@tulane.edu,12
-@uoregon.edu,12
-@email.unc.edu,11
-@emory.edu,11
-@liverpool.ac.uk,11
-@mcmaster.ca,11
-@memphis.edu,11
-@rochester.edu,11
-@uic.edu,11
-@uiowa.edu,11
-@keele.ac.uk,10
-@ryerson.ca,10
-@uottawa.ca,10
-@vanderbilt.edu,10
-@abdn.ac.uk,9
-@binghamton.edu,9
-@cantab.net,9
-@filosoficas.unam.mx,9
-@gsu.edu,9
-@iastate.edu,9
-@kent.ac.uk,9
-@missouri.edu,9
-@northeastern.edu,9
-@temple.edu,9
-@ua.edu,9
-@uga.edu,9
-@albany.edu,8
-@bgsu.edu,8
-@colostate.edu,8
-@concordia.ca,8
-@cua.edu,8
-@gwu.edu,8
-@jh.edu,8
-@ksu.edu,8
-@lsu.edu,8
-@mailbox.sc.edu,8
-@oakland.edu,8
-@ou.edu,8
-@rhul.ac.uk,8
-@uab.cat,8
-@uqam.ca,8
-@usf.edu,8
-@utk.edu,8
-@villanova.edu,8
-@andrew.cmu.edu,7
-@bucknell.edu,7
-@campus.lmu.de,7
-@carleton.ca,7
-@ceu.edu,7
-@chapman.edu,7
-@cmc.edu,7
-@colgate.edu,7
-@csun.edu,7
-@g.harvard.edu,7
-@indiana.edu,7
-@kit.edu,7
-@miami.edu,7
-@ncsu.edu,7
-@okstate.edu,7
-@phd.ceu.edu,7
-@qmul.ac.uk,7
-@research.gla.ac.uk,7
-@seattleu.edu,7
-@torontomu.ca,7
-@ucsc.edu,7
-@uehiro.ox.ac.uk,7
-@uoguelph.ca,7
-@upf.edu,7
-@aucegypt.edu,6
-@baylor.edu,6
-@brandeis.edu,6
-@brynmawr.edu,6
-@calpoly.edu,6
-@ecu.edu,6
-@herts.ac.uk,6
-@holycross.edu,6
-@live.unc.edu,6
-@louisville.edu,6
-@mail.wvu.edu,6
-@oriel.ox.ac.uk,6
-@philos.umass.edu,6
-@politics.ox.ac.uk,6
-@richmond.edu,6
-@swarthmore.edu,6
-@theology.ox.ac.uk,6
-@ttu.edu,6
-@uab.edu,6
-@uc.edu,6
-@ucla.edu,6
-@uea.ac.uk,6
-@unicatt.it,6
-@unl.edu,6
-@unm.edu,6
-@wesleyan.edu,6
-@american.edu,5
-@barnard.edu,5
-@brooklyn.cuny.edu,5
-@canterbury.ac.nz,5
-@ccny.cuny.edu,5
-@clemson.edu,5
-@cmu.edu,5
-@ethox.ox.ac.uk,5
-@fairfield.edu,5
-@fit.edu,5
-@hawaii.edu,5
-@hull.ac.uk,5
-@imtlucca.it,5
-@jmu.edu,5
-@philosophy.ucsb.edu,5
-@providence.edu,5
-@qub.ac.uk,5
-@queens.ox.ac.uk,5
-@sfsu.edu,5
-@sjc.ox.ac.uk,5
-@smith.edu,5
-@smu.edu,5
-@txstate.edu,5
-@ucf.edu,5
-@udayton.edu,5
-@uh.edu,5
-@uidaho.edu,5
-@uky.edu,5
-@uml.edu,5
-@union.edu,5
-@unlv.edu,5
-@unr.edu,5
-@upenn.edu,5
-@usfca.edu,5
-@uvic.ca,5
-@uvm.edu,5
-@uwm.edu,5
-@wlu.edu,5
-@wmich.edu,5
-@all-souls.ox.ac.uk,4
-@amherst.edu,4
-@bentley.edu,4
-@byu.edu,4
-@case.edu,4
-@claremontmckenna.edu,4
-@coastal.edu,4
-@courrier.uqam.ca,4
-@cs.cas.cz,4
-@csulb.edu,4
-@csus.edu,4
-@csusb.edu,4
-@drexel.edu,4
-@duq.edu,4
-@ecae.ac.ae,4
-@fandm.edu,4
-@fau.edu,4
-@fullerton.edu,4
-@gmu.edu,4
-@imperial.ac.uk,4
-@iupui.edu,4
-@lclark.edu,4
-@lmu.edu,4
-@loyno.edu,4
-@magd.ox.ac.uk,4
-@mail.ubc.ca,4
-@maine.edu,4
-@miamioh.edu,4
-@middlebury.edu,4
-@msudenver.edu,4
-@mtholyoke.edu,4
-@nau.edu,4
-@odu.edu,4
-@ohio.edu,4
-@olemiss.edu,4
-@pgr.reading.ac.uk,4
-@rowan.edu,4
-@sabanciuniv.edu,4
-@sandiego.edu,4
-@scu.edu,4
-@sdsu.edu,4
-@sjsu.edu,4
-@sms.ed.ac.uk,4
-@stfx.ca,4
-@stthom.edu,4
-@surrey.ac.uk,4
-@tcu.edu,4
-@towson.edu,4
-@u.nus.edu,4
-@uark.edu,4
-@ucmerced.edu,4
-@uco.edu,4
-@udel.edu,4
-@udg.edu,4
-@umanitoba.ca,4
-@umbc.edu,4
-@uncw.edu,4
-@unh.edu,4
-@unica.it,4
-@unomaha.edu,4
-@uvu.edu,4
-@vcu.edu,4
-@wellesley.edu,4
-@wlu.ca,4
-@wsu.edu,4
-@alum.mit.edu,3
-@am.amrita.edu,3
-@amc.edu,3
-@balliol.ox.ac.uk,3
-@baruch.cuny.edu,3
-@bates.edu,3
-@brockport.edu,3
-@brocku.ca,3
-@calbaptist.edu,3
-@campus.ul.pt,3
-@campus.uniurb.it,3
-@central.uh.edu,3
-@chass.utoronto.ca,3
-@cofc.edu,3
-@coloradocollege.edu,3
-@cwu.edu,3
-@d.umn.edu,3
-@denison.edu,3
-@depaul.edu,3
-@email.sc.edu,3
-@gonzaga.edu,3
-@hamilton.edu,3
-@harvard.edu,3
-@hope.edu,3
-@hunter.cuny.edu,3
-@ilstu.edu,3
-@insead.edu,3
-@isu.edu,3
-@ithaca.edu,3
-@iwu.edu,3
-@lafayette.edu,3
-@lawrence.edu,3
-@lemoyne.edu,3
-@lmh.ox.ac.uk,3
-@marist.edu,3
-@merton.ox.ac.uk,3
-@mun.ca,3
-@nchlondon.ac.uk,3
-@new.ox.ac.uk,3
-@newpaltz.edu,3
-@newschool.edu,3
-@niu.edu,3
-@nmsu.edu,3
-@nulondon.ac.uk,3
-@oii.ox.ac.uk,3
-@oswego.edu,3
-@pdx.edu,3
-@phil.upenn.edu,3
-@plymouth.ac.uk,3
-@postgrad.manchester.ac.uk,3
-@pugetsound.edu,3
-@rollins.edu,3
-@santafe.edu,3
-@sas.ac.uk,3
-@sc.edu,3
-@scarletmail.rutgers.edu,3
-@sharif.edu,3
-@siena.edu,3
-@siue.edu,3
-@skku.edu,3
-@spu.edu,3
-@stthomas.edu,3
-@student.bham.ac.uk,3
-@swansea.ac.uk,3
-@tcnj.edu,3
-@trentu.ca,3
-@trinity.ox.ac.uk,3
-@uleth.ca,3
-@umb.edu,3
-@umsl.edu,3
-@unf.edu,3
-@unicamp.br,3
-@uqtr.ca,3
-@usask.ca,3
-@vassar.edu,3
-@vols.utk.edu,3
-@wharton.upenn.edu,3
-@wwu.edu,3
-@xavier.edu,3
-@aamu.edu,2
-@alumni.brown.edu,2
-@alumni.princeton.edu,2
-@alumni.stanford.edu,2
-@alumni.utoronto.ca,2
-@apu.edu,2
-@assumption.edu,2
-@augie.edu,2
-@aya.yale.edu,2
-@bard.edu,2
-@bowdoin.edu,2
-@bris.ac.uk,2
-@brookes.ac.uk,2
-@bsg.ox.ac.uk,2
-@buckeyemail.osu.edu,2
-@bw.edu,2
-@caltech.edu,2
-@cantab.ac.uk,2
-@ccsu.edu,2
-@chch.ox.ac.uk,2
-@chester.ac.uk,2
-@city.ac.uk,2
-@colby.edu,2
-@comcast.net,2
-@conncoll.edu,2
-@cplb.rutgers.edu,2
-@cpp.edu,2
-@creighton.edu,2
-@cs.ox.ac.uk,2
-@csi.cuny.edu,2
-@csm.edu,2
-@csn.edu,2
-@css.edu,2
-@csub.edu,2
-@csuchico.edu,2
-@csufresno.edu,2
-@csusm.edu,2
-@dmu.ac.uk,2
-@dspt.edu,2
-@elmhurst.edu,2
-@emerson.edu,2
-@emmanuel.edu,2
-@endicott.edu,2
-@etsmtl.ca,2
-@etsu.edu,2
-@ex.ac.uk,2
-@exseed.ed.ac.uk,2
-@fiu.edu,2
-@fp.ulaval.ca,2
-@gatech.edu,2
-@gettysburg.edu,2
-@gvsu.edu,2
-@hillsdale.edu,2
-@howard.edu,2
-@hsc.edu,2
-@hsc.utah.edu,2
-@hsph.harvard.edu,2
-@huron.uwo.ca,2
-@ias.edu,2
-@icrea.cat,2
-@iona.edu,2
-@kent.edu,2
-@kingston.ac.uk,2
-@law.harvard.edu,2
-@law.ox.ac.uk,2
-@law.upenn.edu,2
-@lboro.ac.uk,2
-@lehman.cuny.edu,2
-@lincoln.ac.uk,2
-@lonestar.edu,2
-@loyola.edu,2
-@macalester.edu,2
-@mail.bbk.ac.uk,2
-@mail.missouri.edu,2
-@mail.uc.edu,2
-@mail.utexas.edu,2
-@marian.edu,2
-@mayo.edu,2
-@mednet.ucla.edu,2
-@mmu.ac.uk,2
-@mnsu.edu,2
-@montana.edu,2
-@montclair.edu,2
-@msmary.edu,2
-@mta.ca,2
-@ntu.ac.uk,2
-@nuffield.ox.ac.uk,2
-@oberlin.edu,2
-@oregonstate.edu,2
-@pennmedicine.upenn.edu,2
-@philrel.msstate.edu,2
-@pitzer.edu,2
-@pmb.ox.ac.uk,2
-@post.harvard.edu,2
-@regents.ox.ac.uk,2
-@rhodes.edu,2
-@ric.edu,2
-@rit.edu,2
-@ruccs.rutgers.edu,2
-@sacredheart.edu,2
-@shu.edu,2
-@sinica.edu.tw,2
-@sjc.edu,2
-@skidmore.edu,2
-@smcm.edu,2
-@some.ox.ac.uk,2
-@southalabama.edu,2
-@st-and.ac.uk,2
-@st-hildas.ox.ac.uk,2
-@staffmail.ed.ac.uk,2
-@stat.cmu.edu,2
-@stetson.edu,2
-@stjohns.edu,2
-@stolaf.edu,2
-@tamuk.edu,2
-@triton.uog.edu,2
-@uah.edu,2
-@uakron.edu,2
-@ucar.edu,2
-@ucas.ac.cn,2
-@uccs.edu,2
-@ucdenver.edu,2
-@ud.ac.uk,2
-@udallas.edu,2
-@uindy.edu,2
-@umontana.edu,2
-@umsystem.edu,2
-@uncg.edu,2
-@univ.ox.ac.uk,2
-@uno.edu,2
-@unt.edu,2
-@up.edu,2
-@uregina.ca,2
-@uta.edu,2
-@utdallas.edu,2
-@utdt.edu,2
-@utica.edu,2
-@utrgv.edu,2
-@utsa.edu,2
-@uwe.ac.uk,2
-@uwindsor.ca,2
-@wayne.edu,2
-@wcu.edu,2
-@westga.edu,2
-@westpoint.edu,2
-@wheaton.edu,2
-@whitman.edu,2
-@wlv.ac.uk,2
-@wolfson.ox.ac.uk,2
-@worc.ox.ac.uk,2
-@wpunj.edu,2
+name,country,state_province,n
+NA,NA,NA,2054
+University of Oxford,United Kingdom,NA,211
+University of Cambridge,United Kingdom,NA,122
+University of Toronto,Canada,Ontario,105
+New York University,United States,New York,82
+"King's College London, University of London",United Kingdom,NA,76
+"University of California, Irvine",United States,California,75
+University of Edinburgh,United Kingdom,NA,74
+Princeton University,United States,New Jersey,70
+Rutgers University,United States,New Jersey,66
+University of Pittsburgh,United States,Pennsylvania,60
+University of Notre Dame,United States,Indiana,59
+"University College London, University of London",United Kingdom,NA,58
+"London School of Economics and Political Science, University of London",United Kingdom,NA,54
+University of St. Andrews,United Kingdom,NA,54
+"University of California, San Diego",United States,California,51
+University of Bristol,United Kingdom,NA,48
+University of Chicago,United States,Illinois,48
+University of Michigan - Ann Arbor,United States,Michigan,47
+Stanford University,United States,California,46
+The University of Texas at Austin,United States,Texas,46
+University of Southern California,United States,California,44
+University of Warwick,United Kingdom,NA,44
+Harvard University,United States,Massachusetts,43
+University of Manchester,United Kingdom,NA,43
+Yale University,United States,Connecticut,43
+University of Glasgow,United Kingdom,NA,41
+Massachusetts Institute of Technology,United States,Massachusetts,40
+"University of California, Berkeley",United States,California,40
+University of Leeds,United Kingdom,NA,39
+University of Arizona,United States,Arizona,37
+University of Durham,United Kingdom,NA,37
+University of North Carolina at Chapel Hill,United States,North Carolina,37
+Cornell University,United States,New York,36
+McGill University,Canada,Quebec,36
+University of Western Ontario,Canada,Ontario,35
+University of Wisconsin - Madison,United States,Wisconsin,35
+Columbia University,United States,New York,34
+The University of Sheffield,United Kingdom,NA,34
+Brown University,United States,Rhode Island,33
+Georgetown University,United States,District of Columbia,33
+Duke University,United States,North Carolina,32
+Northwestern University,United States,Illinois,32
+University of Colorado at Boulder,United States,Colorado,32
+Johns Hopkins University,United States,Maryland,31
+University of Pennsylvania,United States,Pennsylvania,31
+University of Southampton,United Kingdom,NA,30
+Boston University,United States,Massachusetts,29
+Ohio State University - Columbus,United States,Ohio,29
+University of Birmingham,United Kingdom,NA,29
+"University of California, Davis",United States,California,29
+Purdue University,United States,Indiana,28
+University of York,United Kingdom,NA,28
+"Washington University, Saint Louis",United States,Missouri,28
+City University of New York,United States,New York,27
+University of British Columbia,Canada,British Columbia,27
+University of Connecticut,United States,Connecticut,27
+Syracuse University,United States,New York,26
+University of Nottingham,United Kingdom,NA,26
+University of Washington,United States,Virginia,26
+University of Massachusetts at Amherst,United States,Massachusetts,24
+York University,Canada,Ontario,24
+Fordham University,United States,New York,23
+University of Exeter,United Kingdom,NA,23
+"University of Virginia, Charlottesville",United States,Virginia,23
+Arizona State University,United States,Arizona,22
+Cardiff University,United Kingdom,NA,22
+"University of California, Los Angeles",United States,California,22
+Indiana University,United States,Indiana,21
+University of Minnesota,United States,Minnesota,21
+University of Reading,United Kingdom,NA,21
+Pennsylvania State University,United States,Pennsylvania,20
+Saint Louis University,United States,Missouri,20
+"University of California, Santa Barbara",United States,California,20
+Florida State University,United States,Florida,18
+Texas A&M University - College Station,United States,Texas,17
+University of Utah,United States,Utah,17
+"Birkbeck College, University of London",United Kingdom,NA,16
+University of Calgary,Canada,Alberta,16
+University of Illinois Urbana-Champaign,United States,Illinois,16
+University of Sussex,United Kingdom,NA,16
+College of William and Mary,United States,Virginia,15
+Dartmouth College,United States,New Hampshire,15
+Tufts University,United States,Massachusetts,15
+University of Alberta,Canada,Alberta,15
+"University of California, Riverside",United States,California,15
+Virginia Tech,United States,Virginia,15
+Boston College,United States,Massachusetts,14
+Carnegie Mellon University,United States,Pennsylvania,14
+Dalhousie University,Canada,Nova Scotia,14
+Michigan State University,United States,Michigan,14
+State University of New York at Buffalo,United States,New York,14
+University of Florida,United States,Florida,14
+University of South Carolina,United States,South Carolina,14
+University of Waterloo,Canada,Ontario,14
+Université de Montréal,Canada,Quebec,14
+Auburn University,United States,Alabama,13
+Rice University,United States,Texas,13
+Simon Fraser University,Canada,British Columbia,13
+University of Essex,United Kingdom,NA,13
+University of Lancaster,United Kingdom,NA,13
+"University of Maryland, College Park",United States,Maryland,13
+University of Missouri,United States,Missouri,13
+University of Stirling,United Kingdom,NA,13
+Wake Forest University,United States,North Carolina,13
+Loyola University Chicago,United States,Illinois,12
+Marquette University,United States,Wisconsin,12
+Open University,United Kingdom,NA,12
+Queen's University,Canada,Ontario,12
+State University of New York at Stony Brook,United States,New York,12
+Tulane University,United States,Louisiana,12
+University of Kansas,United States,Kansas,12
+University of Oregon,United States,Oregon,12
+Université du Québec à Montréal,Canada,Quebec,12
+Emory University,United States,Georgia,11
+McMaster University,Canada,Ontario,11
+University of Illinois Chicago,United States,Illinois,11
+University of Iowa,United States,Iowa,11
+University of Liverpool,United Kingdom,NA,11
+University of Memphis,United States,Tennessee,11
+University of Rochester,United States,New York,11
+"University of Tennessee, Knoxville",United States,Tennessee,11
+Keele University,United Kingdom,NA,10
+Northeastern University,United States,Massachusetts,10
+Ryerson Polytechnic University,Canada,Ontario,10
+University of Ottawa,Canada,Ontario,10
+Vanderbilt University,United States,Tennessee,10
+Georgia State University,United States,Georgia,9
+Iowa State University,United States,Iowa,9
+Kansas State University,United States,Kansas,9
+State University of New York at Binghamton,United States,New York,9
+Temple University,United States,Pennsylvania,9
+The University of Alabama,United States,Alabama,9
+University of Aberdeen,United Kingdom,NA,9
+University of Georgia,United States,Georgia,9
+University of Kent,United Kingdom,NA,9
+Bowling Green State University,United States,Ohio,8
+Catholic University of America,United States,District of Columbia,8
+Colorado State University,United States,Colorado,8
+Concordia University,Canada,Quebec,8
+George Washington University,United States,District of Columbia,8
+Louisiana State University,United States,Louisiana,8
+Oakland University,United States,Michigan,8
+Royal Holloway University of London,United Kingdom,NA,8
+State University of New York at Albany,United States,New York,8
+University of Cincinnati,United States,Ohio,8
+University of Houston,United States,Texas,8
+University of Oklahoma,United States,Oklahoma,8
+University of South Florida,United States,Florida,8
+Villanova University,United States,Pennsylvania,8
+Bucknell University,United States,Pennsylvania,7
+"California State University, Northridge",United States,California,7
+Carleton University,Canada,Ontario,7
+Central Methodist College,United States,California,7
+Chapman University,United States,California,7
+Colgate University,United States,New York,7
+College of Eastern Utah,United States,Utah,7
+Indiana University - Bloomington,United States,Indiana,7
+North Carolina State University,United States,North Carolina,7
+Oklahoma State University,United States,Oklahoma,7
+"Queen Mary, University of London",United Kingdom,NA,7
+Seattle University,United States,Washington,7
+Toronto Metropolitan University,Canada,Ontario,7
+"University of California, Santa Cruz",United States,California,7
+University of Guelph,Canada,Ontario,7
+University of Miami,United States,Florida,7
+Baylor University,United States,Texas,6
+Brandeis University,United States,Massachusetts,6
+Bryn Mawr College,United States,Pennsylvania,6
+"California Polytechnic State University, San Luis Obispo",United States,California,6
+College of the Holy Cross,United States,Massachusetts,6
+East Carolina University,United States,North Carolina,6
+Swarthmore College,United States,Pennsylvania,6
+Texas Tech University,United States,Texas,6
+University of Alabama at Birmingham,United States,Alabama,6
+University of East Anglia,United Kingdom,NA,6
+University of Hertfordshire,United Kingdom,NA,6
+University of Louisville,United States,Kentucky,6
+"University of Nebraska, Lincoln",United States,Nebraska,6
+University of New Mexico,United States,New Mexico,6
+University of Richmond,United States,Virginia,6
+Wesleyan University,United States,Connecticut,6
+West Virginia University,United States,West Virginia,6
+American University,United States,District of Columbia,5
+Barnard College,United States,New York,5
+CUNY Brooklyn College,United States,NY,5
+CUNY City College of NY,United States,NY,5
+Clemson University,United States,South Carolina,5
+Fairfield University,United States,Connecticut,5
+Florida Institute of Technology,United States,Florida,5
+James Madison University,United States,Virginia,5
+Providence College,United States,Rhode Island,5
+San Francisco State University,United States,California,5
+Smith College,United States,Massachusetts,5
+Southern Methodist University,United States,Texas,5
+Texas State University,United States,Texas,5
+The Queen's University Belfast,United Kingdom,NA,5
+Union College,United States,New York,5
+University of Central Florida,United States,Florida,5
+University of Dayton,United States,Ohio,5
+University of Hawaii System,United States,Hawaii,5
+University of Hull,United Kingdom,NA,5
+University of Idaho,United States,Idaho,5
+University of Kentucky,United States,Kentucky,5
+University of Massachusetts at Lowell,United States,Massachusetts,5
+"University of Nevada, Las Vegas",United States,Nevada,5
+"University of Nevada, Reno",United States,Nevada,5
+University of San Francisco,United States,California,5
+University of Vermont,United States,Vermont,5
+University of Victoria,Canada,British Columbia,5
+University of Wisconsin - Milwaukee,United States,Wisconsin,5
+Washington & Lee University,United States,Virginia,5
+Western Michigan University,United States,Michigan,5
+Amherst College,United States,Massachusetts,4
+Bentley University,United States,Massachusetts,4
+Brigham Young University,United States,Utah,4
+"California State University, Fullerton",United States,California,4
+"California State University, Long Beach",United States,California,4
+"California State University, Sacramento",United States,California,4
+"California State University, San Bernardino",United States,California,4
+Case Western Reserve University,United States,Ohio,4
+Claremont McKenna College,United States,California,4
+Coastal Carolina University,United States,South Carolina,4
+Drexel University,United States,Pennsylvania,4
+Duquesne University,United States,Pennsylvania,4
+Florida Atlantic University,United States,Florida,4
+Franklin and Marshall College,United States,Pennsylvania,4
+George Mason University,United States,Virginia,4
+Imperial College London,United Kingdom,NA,4
+Indiana University/Purdue University at Indianapolis,United States,Indiana,4
+Lewis & Clark College,United States,Oregon,4
+Loyola Marymount University,United States,California,4
+Loyola University New Orleans,United States,Louisiana,4
+Metropolitan State College of Denver,United States,Colorado,4
+Miami University of Ohio,United States,Ohio,4
+Middlebury College,United States,Vermont,4
+Mount Holyoke College,United States,Massachusetts,4
+Northern Arizona University,United States,Arizona,4
+Ohio University,United States,Ohio,4
+Old Dominion University,United States,Virginia,4
+Rowan College,United States,New Jersey,4
+San Diego State University,United States,California,4
+San Jose State University,United States,California,4
+Santa Clara University,United States,California,4
+St. Francis Xavier University,Canada,Nova Scotia,4
+Texas Christian University,United States,Texas,4
+Towson University,United States,Maryland,4
+University of Arkansas - Fayetteville,United States,Arkansas,4
+"University of California, Merced",United States,California,4
+University of Central Oklahoma,United States,Oklahoma,4
+University of Delaware,United States,Delaware,4
+University of Maine System,United States,Maine,4
+University of Manitoba,Canada,Manitoba,4
+"University of Maryland, Baltimore County",United States,Maryland,4
+University of Mississippi,United States,Mississippi,4
+"University of Nebraska, Omaha",United States,Nebraska,4
+University of New Hampshire,United States,New Hampshire,4
+University of North Carolina at Wilmington,United States,North Carolina,4
+University of Saint Thomas (TX),United States,Texas,4
+University of San Diego,United States,California,4
+University of Surrey,United Kingdom,NA,4
+Utah Valley University,United States,Utah,4
+Virginia Commonwealth University,United States,Virginia,4
+Washington State University,United States,Washington,4
+Wellesley College,United States,Massachusetts,4
+Wilfrid Laurier University,Canada,Ontario,4
+Albany Medical College,United States,New York,3
+Bates College,United States,Maine,3
+Brock University,Canada,Ontario,3
+CUNY Baruch College,United States,NY,3
+California Baptist University,United States,California,3
+Central Washington University,United States,Washington,3
+College of Charleston,United States,South Carolina,3
+Colorado College,United States,Colorado,3
+DePaul University,United States,Illinois,3
+Denison University,United States,Ohio,3
+Gonzaga University,United States,Washington,3
+Hamilton College,United States,New York,3
+Hope College,United States,Michigan,3
+Hunter College CUNY,United States,"New York, NY",3
+Idaho State University,United States,Idaho,3
+Illinois State University,United States,Illinois,3
+Illinois Wesleyan University,United States,Illinois,3
+Ithaca College,United States,New York,3
+Lafayette College,United States,Pennsylvania,3
+Lawrence University,United States,Wisconsin,3
+Le Moyne College,United States,New York,3
+Marist College,United States,New York,3
+Memorial University of Newfoundland,Canada,Newfoundland and Labrador,3
+Mississippi State University,United States,Mississippi,3
+New College of the Humanities,United Kingdom,NA,3
+New Mexico State University,United States,New Mexico,3
+Northeastern University London,United Kingdom,NA,3
+Northern Illinois University,United States,Illinois,3
+Portland State University,United States,Oregon,3
+Rollins College,United States,Florida,3
+Santa Fe Institute,United States,New Mexico,3
+"School of Advanced Study, University of London",United Kingdom,NA,3
+Seattle Pacific University,United States,Washington,3
+Siena College,United States,New York,3
+Southern Illinois University-Edwardsville,United States,Illinois,3
+State University of New York College at Brockport,United States,New York,3
+State University of New York College at New Paltz,United States,New York,3
+State University of New York at Oswego,United States,New York,3
+Swansea University,United Kingdom,NA,3
+The College of New Jersey,United States,New Jersey,3
+The New School,United States,New York,3
+Trent University,Canada,Ontario,3
+University of Lethbridge,Canada,Alberta,3
+University of Massachusetts Boston,United States,Massachusetts,3
+University of Minnesota - Duluth,United States,Minnesota,3
+University of Missouri - Saint Louis,United States,Missouri,3
+University of North Florida,United States,Florida,3
+University of Plymouth,United Kingdom,NA,3
+University of Puget Sound,United States,Washington,3
+University of Saint Thomas (MN),United States,Minnesota,3
+University of Saskatchewan,Canada,Saskatchewan,3
+Université Laval,Canada,Quebec,3
+Université du Québec à Trois-Rivières,Canada,Quebec,3
+Vassar College,United States,New York,3
+Western Washington University,United States,Washington,3
+Xavier University,United States,Ohio,3
+Alabama A&M University,United States,Alabama,2
+Assumption College,United States,Massachusetts,2
+Augustana College (SD),United States,South Dakota,2
+Azusa Pacific University,United States,California,2
+Baldwin Wallace University,United States,Ohio,2
+Bard College,United States,New York,2
+Bowdoin College,United States,Maine,2
+CUNY College of Staten Island,United States,NY,2
+CUNY Lehman College,United States,"New York, NY",2
+California Institute of Technology,United States,California,2
+"California Polytechnic State University, Pomona",United States,California,2
+"California State University, Bakersfield",United States,California,2
+"California State University, Chico",United States,California,2
+"California State University, Fresno",United States,California,2
+"California State University, San Marcos",United States,California,2
+Central Connecticut State University,United States,Connecticut,2
+City University,United Kingdom,NA,2
+Colby College,United States,Maine,2
+College of Saint Mary,United States,Nebraska,2
+College of Southern Nevada,United States,NV,2
+College of St. Scholastica,United States,Minnesota,2
+Connecticut College,United States,Connecticut,2
+Creighton University,United States,Nebraska,2
+De Montfort University Leicester,United Kingdom,NA,2
+Dominican School of Philosophy and Theology,United States,California,2
+East Tennessee State University,United States,Tennessee,2
+Elmhurst College,United States,Illinois,2
+Emerson College,United States,Massachusetts,2
+Emmanuel College,United States,Massachusetts,2
+Endicott College,United States,Massachusetts,2
+Florida International University,United States,Florida,2
+Georgia Institute of Technology,United States,Georgia,2
+Gettysburg College,United States,Pennsylvania,2
+Grand Valley State University,United States,Michigan,2
+Hampden-Sydney College,United States,Virginia,2
+Hillsdale College,United States,Michigan,2
+Howard University,United States,District of Columbia,2
+Institute for Advanced Study,United States,New Jersey,2
+Iona College,United States,New York,2
+Kent State University,United States,Ohio,2
+Kingston University,United Kingdom,NA,2
+Lone Star College System,United States,Texas,2
+Loughborough University,United Kingdom,NA,2
+Loyola College,United States,Maryland,2
+Macalester College,United States,Minnesota,2
+Marian University,United States,Indiana,2
+Mayo Clinic,United States,Minnesota,2
+"Minnesota State University, Mankato",United States,Minnesota,2
+Montana State University - Bozeman,United States,Montana,2
+Montclair State University,United States,New Jersey,2
+Mount Allison University,Canada,New Brunswick,2
+Mount St. Mary's University,United States,Maryland,2
+Nottingham Trent University,United Kingdom,NA,2
+Oberlin College,United States,Ohio,2
+Oregon State University,United States,Oregon,2
+Oxford Brookes University,United Kingdom,NA,2
+Pitzer College,United States,California,2
+Rhode Island College,United States,Rhode Island,2
+Rhodes College,United States,Tennessee,2
+Rochester Institute of Technology,United States,New York,2
+Sacred Heart University,United States,Connecticut,2
+Saint John's University (NY),United States,New York,2
+Saint Olaf College,United States,Minnesota,2
+Seton Hall University,United States,New Jersey,2
+Skidmore College,United States,New York,2
+St. Joseph College (CT),United States,New Mexico,2
+St. Mary's College of Maryland,United States,Maryland,2
+Stetson University,United States,Florida,2
+Texas A&M University - Kingsville,United States,Texas,2
+The Manchester Metropolitan University,United Kingdom,NA,2
+The University of North Carolina at Greensboro,United States,North Carolina,2
+The University of Texas at Rio Grande Valley,United States,Texas,2
+The University of Texas at San Antonio,United States,Texas,2
+United States Military Academy,United States,New York,2
+University Corporation for Atmospheric Research,United States,Colorado,2
+University of Akron,United States,Ohio,2
+University of Alabama at Huntsville,United States,Alabama,2
+University of Chester,United Kingdom,NA,2
+University of Colorado at Colorado Springs,United States,Colorado,2
+University of Colorado at Denver,United States,Colorado,2
+University of Dallas,United States,Texas,2
+University of Indianapolis,United States,Indiana,2
+University of Lincoln,United Kingdom,NA,2
+University of Montana,United States,Montana,2
+University of New Orleans,United States,Louisiana,2
+University of North Texas,United States,Texas,2
+University of Portland,United States,Oregon,2
+University of Regina,Canada,Saskatchewan,2
+University of South Alabama,United States,Alabama,2
+University of Texas at Arlington,United States,Texas,2
+University of Texas at Dallas,United States,Texas,2
+University of West Georgia,United States,Georgia,2
+University of Windsor,Canada,Ontario,2
+University of Wolverhampton,United Kingdom,NA,2
+"University of the West of England, Bristol",United Kingdom,NA,2
+Utica College,United States,New York,2
+Wayne State University,United States,Michigan,2
+Western Carolina University,United States,North Carolina,2
+Wheaton College,United States,Illinois,2
+Whitman College,United States,Washington,2
+William Paterson University,United States,New Jersey,2
+"École de technologie supérieure, Université du Québec",Canada,Quebec,2

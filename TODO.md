@@ -1,3 +1,10 @@
+- bugs
+    -[ ] prior on rho shouldn't be across groups (no pooling)
+
+- lit review items
+    -[ ] anything at all that can get us pop estimates of TNBGQ folks
+        - esp potential regional differences we could use in a prior
+
 - write up fake data/analytical approach so far
     -[ ] model biased climate perceptions of dominant groups
     -[ ] unbalanced samples
