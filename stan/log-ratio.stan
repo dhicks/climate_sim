@@ -3,7 +3,7 @@ data {
   int<lower=1> N; // number of observations
   int<lower=1> n_states; // number of states
   int<lower=1> n_depts; // number of departments (total across all states)
-  int<lower=1> n_demo_cats; // number of demographic categories
+  int<lower=1> n_demo_cats; // number of demographic categories; assumed 3 in constructing pi_field
   
   vector[N] c_rep; // response variable: reported climate score
   array[N] int<lower=1, upper=n_states> state; // state index for each obs
@@ -16,14 +16,6 @@ data {
   // Department-level sampling info
   array[n_depts] int<lower=0> n_frame; // sampling frame N
   array[n_depts] int<lower=0> n_resp; // response N
-}
-transformed data {
-  // Field-level demographic distribution
-  // for initial development, used fixed values of pi_A, pi_B, pi_C
-  // TODO: estimate these
-  //real pi_A = .6;
-  //real pi_B = .35;
-  //real pi_C = .05;
 }
 parameters {
   real intercept; // overall intercept or "baseline" climate alpha
@@ -51,7 +43,7 @@ parameters {
 }
 transformed parameters {
   //real beta = 0.5; // for testing, force beta = 0.5
-  real theta_star = 0; // for testing, force theta_star = 0
+  real theta_star = 0; // for development, force theta_star = 0
   
   matrix[n_depts, n_demo_cats] gamma_dept; // dept-level demographic dist of responses
   
@@ -83,7 +75,7 @@ transformed parameters {
   real mu_C = log(pi_field[3] / pi_field[1]);
   // Expected values for dep't composition parameters
   real mu_Bd = mu_B;
-  vector[n_depts] mu_Cd;
+  //vector[n_depts] mu_Cd; defined w/in the dep't loop below
   // Dep't composition parameters
   vector[n_depts] nu_Bd;
   vector[n_depts] nu_Cd;
@@ -93,11 +85,11 @@ transformed parameters {
   for (d in 1 : n_depts) {
     // Department expected composition
     // mu_Bd = mu_B defined above; 
-    mu_Cd[d] = mu_C + beta * (theta[d] - theta_star);
+    real mu_Cd = mu_C + beta * (theta[d] - theta_star);
     
     // Plus scaled normal deviates
     nu_Bd[d] = mu_Bd + tau_B * z_Bd[d];
-    nu_Cd[d] = mu_Cd[d] + tau_C * z_Cd[d];
+    nu_Cd[d] = mu_Cd + tau_C * z_Cd[d];
     
     // Put these into a softmax to get the (unobserved) dep't dist
     pi_k[d] = softmax([0, nu_Bd[d], nu_Cd[d]]');
@@ -114,7 +106,7 @@ model {
   rho ~ beta(1, 1);
   
   intercept ~ normal(-2, 10);
-  u_raw ~ normal(-2, 2);
+  u_raw ~ normal(0, 2);
   
   // In development of simulation, sigmas for state and dept needed to be much flatter than sigma to avoid pulling in extreme values too far
   sigma ~ exponential(.1);
@@ -130,11 +122,11 @@ model {
   pi_field ~ dirichlet(20 * [0.6, 0.35, 0.05]');
   tau_B ~ exponential(2);
   tau_C ~ exponential(2);
+  // Standard normal deviates for demographic distribution
+  z_Bd ~ std_normal();
+  z_Cd ~ std_normal();
+  
   for (d in 1 : n_depts) {
-    // Standard normal deviates for demographic distribution
-    z_Bd ~ std_normal();
-    z_Cd ~ std_normal();
-    
     // Likelihood for total responses
     n_resp[d] ~ binomial(n_frame[d], dot_product(rho, pi_k[d]));
   }
