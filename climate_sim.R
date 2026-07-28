@@ -11,6 +11,14 @@ library(bayesplot)
 
 library(cli)
 
+intercept = -2
+demo_effects = c(0, 1, -1)
+demo_dist = c(.6, .35, .05)
+resp_rates = c('demoA' = .1, 'demoB' = .2, 'demoC' = .95)
+
+cli_alert_info('Intercept: {intercept}')
+cli_alert_info('Demographic effects: {demo_effects}')
+
 ## squidSim model -----
 cli_h1('squidSim model')
 datas = make_structure(
@@ -18,12 +26,6 @@ datas = make_structure(
       level_names = list(demo = c('demoA', 'demoB', 'demoC')),
       repeat_obs = 3 * 10
 )
-
-intercept = -3
-demo_effects = c(0, 1, -1)
-
-cli_alert_info('Intercept: {intercept}')
-cli_alert_info('Demographic effects: {demo_effects}')
 
 sim = simulate_population(
       data_structure = datas,
@@ -99,22 +101,22 @@ unbalance_pop = function(
             select(!weight)
 }
 
-## Model differential nonresponse across demographic groups
+## Draw the sample from the sampling frame, including differential response rates
 #' @param df Input dataframe
 #' @param resp_rates Named vector of response rates for each group
-#' @param ... Parameters passed to `slice_sample()`
-nonresponse = function(
+draw_sample = function(
       df,
       resp_rates = c('demoA' = 0.1, 'demoB' = 0.2, 'demoC' = 0.95),
       ...
 ) {
       df |>
-            mutate(weight = resp_rates[demo]) |>
-            slice_sample(..., weight_by = weight) |>
-            select(!weight)
+            mutate(rho = resp_rates[demo], draw = runif(n())) |>
+            # slice_sample(..., weight_by = weight) |>
+            filter(draw < rho) |>
+            select(!rho, draw)
 }
 
-dataf = get_population_data(sim) |>
+dataf_sframe = get_population_data(sim) |>
       as_tibble() |>
       mutate(
             climate = intercept +
@@ -123,22 +125,38 @@ dataf = get_population_data(sim) |>
                   last(demo_effects),
             across(c(state, dept), as.character)
       ) |>
-      unbalance_pop(n = 5000) |> # n sets size of population
-      nonresponse(n = 2000) # n sets size of sample
+      unbalance_pop(n = 5000, target_prop = demo_dist)
+
+dataf = draw_sample(dataf_sframe, resp_rates = resp_rates)
 
 ## Demographic distribution
-cli_alert_info('Demographic distribution')
+cli_alert_info('Sampling frame demographic distribution')
+count(dataf_sframe, demo) |>
+      mutate(share = n / sum(n))
+cli_alert_info('Sample demographic distribution')
 count(dataf, demo) |>
       mutate(share = n / sum(n))
 ## Distribution of num. responses by dep't
 cli_alert_info('Distribution of department sizes')
-count(dataf, dept) |>
+count(dataf_sframe, dept) |>
       count(n, name = 'nn')
 
-## Extract true climate values
-true_df = dataf |>
+## Department Ns
+dept_sframe = count(dataf_sframe, dept, name = 'dept_tot') |>
+      mutate(dept = as.integer(dept)) |>
+      arrange(dept)
+
+dept_samp = count(dataf, dept, name = 'dept_resp') |>
+      mutate(dept = as.integer(dept)) |>
+      complete(dept = 1:nrow(dept_sframe), fill = list(dept_resp = 0L)) |>
+      arrange(dept)
+
+
+## True climate values
+true_df = dataf_sframe |>
       select(state, dept, state_effect, dept_effect, climate) |>
-      distinct()
+      distinct() |>
+      arrange(as.integer(dept))
 
 climate_true = true_df$climate
 
@@ -151,23 +169,25 @@ dataf |>
 # simulated_variance(sim)
 
 {}
-# Fit multilevel model: stan ----
+# Fit stan model ----
 cli_h1('Fitting model')
 model = cmdstan_model(
-      here('stan', 'unbalanced.stan'),
+      here('stan', 'log-ratio.stan'),
       pedantic = TRUE
 )
 
 data_list = list(
       N = nrow(dataf),
       n_states = n_distinct(dataf$state),
-      n_depts = n_distinct(dataf$dept),
+      n_depts = nrow(dept_sframe),
       n_demo_cats = n_distinct(dataf$demo),
       c_rep = dataf$c_rep,
       state = as.integer(dataf$state),
       dept = as.integer(dataf$dept),
       demo = as.integer(as.factor(dataf$demo)),
-      dept_state = as.integer(distinct(dataf, dept, state)$state)
+      dept_state = as.integer(distinct(dataf_sframe, dept, state)$state),
+      n_frame = dept_sframe$dept_tot,
+      n_resp = dept_samp$dept_resp
 )
 
 fit <- model$sample(
@@ -292,8 +312,8 @@ ggplot(dept_df, aes(dept_effect, err, color = true_in_interval)) +
       ggtitle('Department error distributions')
 
 
-## Demographic group ----
-cli_h3('Demographic group')
+## Demographic group effect ----
+cli_h3('Demographic group effect')
 cli_alert_info('True effect: {last(demo_effects)}')
 cli_alert_info('Estimates')
 fit$summary(variables = glue('u[{length(demo_effects)}]'))
@@ -307,7 +327,12 @@ between(
       fit$summary(variables = glue('u[{length(demo_effects)}]'))$q95
 )
 
-cli_alert_info('Demographic distribution')
-count(dataf, demo) |>
+## Demographic distributions and response rate ----
+cli_h3('Demographic distribution and response rate')
+cli_text('Target true distribution: {demo_dist}')
+cli_alert_info('Demographic distribution in sampling frame')
+count(dataf_sframe, demo) |>
       mutate(share = n / sum(n))
-fit$summary(variables = c('gamma', 'rho', 'beta_climate'))
+cli_text('Default true climate effect: .5')
+cli_text('Response rates: {resp_rates}')
+fit$summary(variables = c('pi_field', 'beta', 'rho'))
