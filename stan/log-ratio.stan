@@ -1,14 +1,22 @@
-// Building off dirichlet.stan, we replace that model of dep't demographics with log ratios and normal deviates
 data {
-  int<lower=1> N; // number of observations
-  int<lower=1> n_states; // number of states
-  int<lower=1> n_depts; // number of departments (total across all states)
-  int<lower=1> n_demo_cats; // number of demographic categories; assumed 3 in constructing pi_field
+  // Numbers of observations, states, departments
+  int<lower=1> N;
+  int<lower=1> n_states;
+  int<lower=1> n_depts;
   
-  vector[N] c_rep; // response variable: reported climate score
-  array[N] int<lower=1, upper=n_states> state; // state index for each obs
-  array[N] int<lower=1, upper=n_depts> dept; // department index for each obs
-  array[N] int<lower=1, upper=n_demo_cats> demo; // demo category for each obs
+  // Number of demographic categories
+  // Early in development we wanted this to be flexible, eg, to handle race-ethnicity; 
+  // But for writing up the climate effects on demographic distributions (eg, pi_field) it's much more convenient to assume it's 3.
+  // But but stan won't let us set a constant before `transformed data`. So we require it passed as data, and force it to be 3. 
+  int<lower=3, upper=3> n_demo_cats;
+  
+  // Indices for each observation's state, dep't, and demographic group
+  array[N] int<lower=1, upper=n_states> state;
+  array[N] int<lower=1, upper=n_depts> dept;
+  array[N] int<lower=1, upper=n_demo_cats> demo;
+  
+  // Survey response: report climate score
+  vector[N] c_rep;
   
   // Nesting: which state each department belongs to
   array[n_depts] int<lower=1, upper=n_states> dept_state;
@@ -17,134 +25,181 @@ data {
   array[n_depts] int<lower=0> n_frame; // sampling frame N
   array[n_depts] int<lower=0> n_resp; // response N
 }
+transformed data {
+  // Technically redundant due to the bounds on n_demo_cats, but I'm leaving it here to reinforce that n_demo_cats must = 3
+  if (n_demo_cats != 3) {
+    reject("n_demo_cats must be set to 3");
+  }
+}
 parameters {
-  real intercept; // overall intercept or "baseline" climate alpha
-  vector[n_demo_cats - 1] u_raw; // demo effects/error for categories 2:n_demo_cats
+  // ========================
+  // Contributions to climate
+  // ========================
+  // Overall intercept or "baseline"; alpha in the math notation
+  real intercept;
   
-  // Random effects
-  vector[n_states] alpha_state_raw; // state random effects
-  vector[n_depts] alpha_dept_raw; // department random effects
+  // Random effects (contributions to climate) for states and departments
+  // The `_raw` versions are standard normals, scaled by the `sigma`s below
+  vector[n_states] alpha_state_raw;
+  vector[n_depts] alpha_dept_raw;
   
-  // Variance parameters
-  real<lower=0> sigma; // residual standard deviation
-  real<lower=0> sigma_state; // state random effect SD
-  real<lower=0> sigma_dept; // department random effect SD
+  // Variance/scale parameters
+  real<lower=0> sigma; // residual/individual error
+  real<lower=0> sigma_state; // scale of state effects
+  real<lower=0> sigma_dept; // scale of department effects
   
-  // Missingness / demographic distributions
-  simplex[n_demo_cats] pi_field; // field-level demographic distribution
-  vector<lower=0, upper=1>[n_demo_cats] rho; // response rates by demographic group
-  real<lower=0> tau_B; // scale of deviants in dep't demo parameters
+  // ==================================
+  // Demographic group systematic error
+  // ==================================
+  // We want to pin u[1] = 0, but that needs to happen in `transformed parameters`; 
+  // u_raw is the error for categories 2:n_demo_cats
+  vector[n_demo_cats - 1] u_raw;
+  
+  // =========================
+  // Demographic distributions
+  // =========================
+  // pi_field (pi) is an abstracted field-level demographic distribution *without* climate effects, ie, what the field's demographics would look like without climate effects driving out TNB people. 
+  // pi_dept is the department-level demographic distribution, *with* climate effects. It's modeled using pi_field in `transformed parameters`. 
+  simplex[n_demo_cats] pi_field;
+  // Parameters for deviations of pi_dept from pi_field
+  real<lower=0> tau_B; // scale of deviations
   real<lower=0> tau_C;
-  vector[n_depts] z_Bd; // standard normal deviants in dep't demo params
+  vector[n_depts] z_Bd; // standard normal deviations
   vector[n_depts] z_Cd;
   
-  real<lower=0> beta; // effect of climate on last demographic group
-  //real theta_star; // point where climate effect goes from positive to negative
+  // Climate effects on department demographic distributions
+  // beta controls the magnitude of the effect; theta_star is the point where the effect goes from positive to negative: beta * (theta[d] - theta_star)
+  real<lower=0> beta;
+  // For development, theta_star is pinned to 0 in `transformed parameters`
+  //real theta_star; 
+  
+  // Response rates by demographic group
+  vector<lower=0, upper=1>[n_demo_cats] rho;
 }
 transformed parameters {
+  // Climate effects parameters
+  // Set their values here for testing and development purposes
   //real beta = 0.5; // for testing, force beta = 0.5
   real theta_star = 0; // for development, force theta_star = 0
   
-  matrix[n_depts, n_demo_cats] gamma_dept; // dept-level demographic dist of responses
+  // ========================
+  // Contributions to climate
+  // ========================
+  // State and department effects, scaled from standard normals
+  vector[n_states] alpha_state = alpha_state_raw * sigma_state;
+  vector[n_depts] alpha_dept = alpha_dept_raw * sigma_dept;
   
+  // ==================================
+  // Demographic group systematic error
+  // ==================================
+  // The reference group for modeling fitting (cis men) is defined as having 0 error; 
+  // The unbiased group (TNB) is indexed *last* (u[n_demo_cats]) and this is added to theta (climate)
   vector[n_demo_cats] u; // demographic group systematic error
-  vector[n_depts] theta; // true climate: intercept + alpha_state + alpha_dept + u[n_demo_cats]
-  
-  // State and department random effects
-  vector[n_states] alpha_state;
-  vector[n_depts] alpha_dept;
-  
-  // Group systematic error: reference group = 0
-  // Unbiased group (per theory) is indexed *last*: u[n_demo_cats]
   u[1] = 0;
   u[2 : n_demo_cats] = u_raw;
   
-  // Non-centered parameterization
-  alpha_state = alpha_state_raw * sigma_state;
-  alpha_dept = alpha_dept_raw * sigma_dept;
-  
-  // Calculate climate for each department
+  // ==================
+  // Department climate
+  // ==================
+  // The point of this whole exercise
+  // true climate: intercept + alpha_state + alpha_dept + u[TNB]
+  vector[n_depts] theta;
   for (d in 1 : n_depts) {
     theta[d] = intercept + alpha_state[dept_state[d]] + alpha_dept[d]
                + u[n_demo_cats];
   }
   
-  // Field- and department-level demographic distribution
-  // Log ratios for the department expected composition
+  // =================================================
+  // Constructing department demographic distributions
+  // =================================================
+  // pi_field is the field-wide demographic dist., w/o climate effects, and declared in `parameters`
+  // pi_dept is the department's demographic distribution, w/ climate effects
+  array[n_depts] simplex[n_demo_cats] pi_dept;
+  
+  // gamma_dept is the demographic distributions of survey respondents
+  matrix[n_depts, n_demo_cats] gamma_dept;
+  
+  // To model pi_dept in terms of pi_field, we start with log ratios and then add scaled normal deviations
   real mu_B = log(pi_field[2] / pi_field[1]);
   real mu_C = log(pi_field[3] / pi_field[1]);
-  // Expected values for dep't composition parameters
-  real mu_Bd = mu_B;
-  //vector[n_depts] mu_Cd; defined w/in the dep't loop below
-  // Dep't composition parameters
-  vector[n_depts] nu_Bd;
-  vector[n_depts] nu_Cd;
-  // Full (unobserved) dep't demographic distribution
-  array[n_depts] simplex[n_demo_cats] pi_k;
   
   for (d in 1 : n_depts) {
-    // Department expected composition
-    // mu_Bd = mu_B defined above; 
+    // Now, think of the log ratios as something like expected values for department distributions
+    // Group B (cis women) not affected by TNB climate
+    real mu_Bd = mu_B;
+    // While group C (TNB) *is* affected by climate
     real mu_Cd = mu_C + beta * (theta[d] - theta_star);
     
-    // Plus scaled normal deviates
-    nu_Bd[d] = mu_Bd + tau_B * z_Bd[d];
-    nu_Cd[d] = mu_Cd + tau_C * z_Cd[d];
+    // Then add scaled normal deviations (declared in the `parameters` block)
+    real nu_Bd = mu_Bd + tau_B * z_Bd[d];
+    real nu_Cd = mu_Cd + tau_C * z_Cd[d];
     
-    // Put these into a softmax to get the (unobserved) dep't dist
-    pi_k[d] = softmax([0, nu_Bd[d], nu_Cd[d]]');
+    // Put these into a softmax to get the dep't dist
+    // Besides being used for gamma_dept, in `model` we'll use this for the total number of responses from the department
+    pi_dept[d] = softmax([0, nu_Bd, nu_Cd]');
     
-    // gamma_k: Demographic distribution of responses
-    vector[n_demo_cats] resp_weights = rho .* pi_k[d];
+    // Combine with response rates by demographic group to model the demographic distribution of the department's responses
+    // In `model`, we'll treat the individual respondent's demographic group membership as sampled from gamma_dept
+    vector[n_demo_cats] resp_weights = rho .* pi_dept[d];
     gamma_dept[d] = (resp_weights / sum(resp_weights))';
   }
 }
 model {
-  vector[N] mu; // Expected value of individual's climate report
-  
-  // Priors
-  rho ~ beta(1, 1);
-  
+  // ========================
+  // Contributions to climate
+  // ========================
   intercept ~ normal(-2, 10);
+  alpha_state_raw ~ std_normal();
+  alpha_dept_raw ~ std_normal();
   u_raw ~ normal(0, 2);
   
-  // In development of simulation, sigmas for state and dept needed to be much flatter than sigma to avoid pulling in extreme values too far
+  // NB: In development, sigmas for state and dept needed to be much flatter than sigma to avoid pulling extreme values in too much
   sigma ~ exponential(.1);
   sigma_state ~ exponential(.001);
   sigma_dept ~ exponential(.001);
   
-  // Random effects
-  // For non-centered parameterization, use std_normal here and multiply by sd in transformed parameters
-  alpha_state_raw ~ std_normal();
-  alpha_dept_raw ~ std_normal();
-  
-  // Department response rate, demographic distribution, and priors
-  pi_field ~ dirichlet(20 * [0.6, 0.35, 0.05]');
-  tau_B ~ exponential(2);
-  tau_C ~ exponential(2);
-  // Standard normal deviates for demographic distribution
-  z_Bd ~ std_normal();
-  z_Cd ~ std_normal();
-  
-  for (d in 1 : n_depts) {
-    // Likelihood for total responses
-    n_resp[d] ~ binomial(n_frame[d], dot_product(rho, pi_k[d]));
-  }
-  beta ~ normal(0, 0.5);
-  //theta_star ~ normal(0, 2); // probably needs a different scale w/ actual data
-  
+  // ======================
+  // Individual-level likelihoods
+  // ======================
+  vector[N] mu; // Expected value of individual's climate report
   for (n in 1 : N) {
-    // Demographic group membership
+    // Likelihood of individual's demographic group membership
     demo[n] ~ categorical(gamma_dept[dept[n]]');
     
-    // Expected value of individual's climate report: 
-    // true climate (theta) w/ individual's demo error in place of unbiased group
+    // Expected value of individual's climate report
     mu[n] = intercept + alpha_state[state[n]] + alpha_dept[dept[n]]
             + u[demo[n]];
   }
   
   // Likelihood of individual's climate report
   c_rep ~ normal(mu, sigma);
+  
+  // =========================
+  // Demographic distributions
+  // =========================
+  // Armchair prior: the field is 60% cis men, 35% cis women, 5% TNB
+  // (Or would be, without climate effects)
+  // The coefficient kappa (20) controls the variance of the samples, but also the modal value of the components. If kappa * alpha_i < 1, the modal value is 0 and HMC has a lot of issues exploring the joint distribution. So 20 is the smallest value and creates the least informative prior. 
+  pi_field ~ dirichlet(20 * [0.6, 0.35, 0.05]');
+  
+  // Climate effect on demographic distribution
+  beta ~ normal(0, 0.5);
+  //theta_star ~ normal(0, 2); // TODO: adjust scale to actual data
+  
+  // Department deviations from pi_field, and their scales
+  z_Bd ~ std_normal();
+  z_Cd ~ std_normal();
+  tau_B ~ exponential(2);
+  tau_C ~ exponential(2);
+  
+  // Response rates by demographic group
+  // beta(1,1) is flat, so just adds a constant to the likelihood, and could be omitted. But with extreme differences in response rates (eg, 10% for cis men, 90% for TNB), anything more informative pulls the estimates too close to 50%. 
+  rho ~ beta(1, 1);
+  
+  // Likelihood for total number of responses from the department
+  for (d in 1 : n_depts) {
+    n_resp[d] ~ binomial(n_frame[d], dot_product(rho, pi_dept[d]));
+  }
 }
 generated quantities {
   // I'm disabling these for now, but would be good to do some posterior predictive checks
