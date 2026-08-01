@@ -6,9 +6,16 @@
 ## parameter values and summarizes four quality statistics for the
 ## department-level estimand `theta` across replicates.
 ##
-## Runs are cached one file per replicate under `sim_reps/`, so a long run can
-## be interrupted and resumed. Chains run in parallel within a replicate;
-## replicates run sequentially.
+## Results are cached one file per replicate, keyed by seed, under a directory
+## named for the compiled model and the simulation configuration:
+##
+##     sim_reps/<model>-<exe hash>-cfg<config hash>/seed_<seed>.rds
+##
+## so different model versions and different `sim_config` settings never share a
+## cache, and a long run can be interrupted and resumed. Replicates run in
+## parallel across `n_workers` background R sessions, each of which runs its own
+## `chains_per_rep` chains in parallel -- so the run occupies
+## `n_workers * chains_per_rep` cores.
 ##
 ##     source('sim_reps.R')
 
@@ -23,6 +30,9 @@ library(fs)
 library(cmdstanr)
 library(posterior)
 
+library(future)
+library(furrr)
+
 library(assertthat)
 library(cli)
 
@@ -35,23 +45,109 @@ resp_rates = c('demoA' = .05, 'demoB' = .1, 'demoC' = .95)
 climate_effect = c(0, 0, .5)
 
 ## Study settings
-n_reps = 500
+n_reps = 3
 frame_n = 5000
 base_seed = 20260801
 
+## Parallelism: `n_workers` replicates at a time, each running
+## `chains_per_rep` chains, for `n_workers * chains_per_rep` cores in use
+n_workers = 3
+chains_per_rep = 4
+
+## Sampler settings
+iter_sampling = 2000
+adapt_delta = .9
+
 cache_dir = here('sim_reps')
 out_dir = here('out')
+stan_file = here('stan', 'log-ratio.stan')
 dir_create(c(cache_dir, out_dir))
 
-## Draw all replicate seeds up front, so a replicate's result depends only on
-## its index and not on how many replicates ran before it in this session
+## Everything other than the model and the seed that determines a replicate's
+## result. Hashed into the cache directory name, so changing any of these
+## starts a fresh cache instead of silently mixing incompatible replicates.
+## ANYTHING ADDED THAT AFFECTS RESULTS MUST BE LISTED HERE.
+sim_config = lst(
+      intercept,
+      demo_effects,
+      demo_dist,
+      resp_rates,
+      climate_effect,
+      frame_n,
+      chains_per_rep,
+      iter_sampling,
+      adapt_delta
+)
+
+## Draw all replicate seeds up front. `sample.int()` generates sequentially, so
+## the first k seeds don't depend on `n_reps` -- raising `n_reps` extends the
+## set rather than replacing it, and the cache stays valid.
 set.seed(base_seed)
 rep_seeds = sample.int(1e6, n_reps)
 
-## Compiled once, reused for every replicate. `pedantic` is off here: the
-## "not unit scale" warnings on the deliberately flat hyperpriors are expected
-## (see CLAUDE.md) and would be reprinted on every one of `n_reps` fits.
-model = cmdstan_model(here('stan', 'log-ratio.stan'))
+## Compile once here, in the parent session, so that the workers never race to
+## write the executable. `pedantic` is off: the "not unit scale" warnings on the
+## deliberately flat hyperpriors are expected (see CLAUDE.md) and would be
+## reprinted on every one of `n_reps` fits.
+cmdstan_model(stan_file)
+
+#' Hash a Stan model's generated C++
+#'
+#' Identifies a model by what stanc emits rather than by its source text, so
+#' that comment and whitespace edits don't change the id but changes to priors
+#' or parameterization do.
+#'
+#' @param stan_file Path to the Stan source
+#' @param n Characters of the hash to keep
+#' @return A length-1 character hash
+model_hash = function(stan_file, n = 6) {
+      hpp = file_temp(ext = 'hpp')
+      ## Guarded: stanc writes nothing when it fails, and an ENOENT here would
+      ## mask the error below
+      on.exit(if (file_exists(hpp)) file_delete(hpp))
+
+      ## stanc bakes the model name and the source path into its output, both
+      ## derived from where the file lives; pin the one and strip the other so
+      ## the hash doesn't depend on the checkout location
+      status = system2(
+            path(cmdstan_path(), 'bin', 'stanc'),
+            c(
+                  glue('--o={shQuote(hpp)}'),
+                  '--name=sim_reps_model',
+                  shQuote(stan_file)
+            ),
+            stdout = FALSE,
+            stderr = FALSE
+      )
+      assert_that(status == 0, msg = glue('stanc failed on {stan_file}'))
+
+      read_lines(hpp) |>
+            str_replace_all(fixed(as.character(stan_file)), 'model.stan') |>
+            rlang::hash() |>
+            substr(1, n)
+}
+
+## Cache identity. Hashing the generated C++ rather than the compiled binary:
+## the linker embeds build-varying bytes, so any recompile -- even after a
+## comment edit -- would otherwise orphan the cache.
+model_id = glue(
+      '{path_ext_remove(path_file(stan_file))}-{model_hash(stan_file)}'
+)
+config_id = glue('cfg{substr(rlang::hash(sim_config), 1, 6)}')
+run_dir = path(cache_dir, glue('{model_id}-{config_id}'))
+dir_create(run_dir)
+
+## Snapshot the exact source and configuration alongside the results, so that a
+## hash you no longer recognize is one `diff` away from being explained
+file_copy(stan_file, path(run_dir, 'model.stan'), overwrite = TRUE)
+write_rds(sim_config, path(run_dir, 'config.rds'))
+
+cli_alert_info('Cache directory: {run_dir}')
+
+plan(multisession, workers = n_workers)
+cli_alert_info(
+      'Using {n_workers} workers x {chains_per_rep} chains = {n_workers * chains_per_rep} cores of {parallel::detectCores()}'
+)
 
 # Simulation helpers ----
 ## `unbalance_pop()` and `draw_sample()` are copied verbatim from
@@ -289,34 +385,50 @@ quality_stats = function(err_df, fit) {
 
 #' Run (or restore from cache) a single replicate
 #'
-#' Writes `sim_reps/rep_<i>.rds` holding both the one-row statistics summary and
-#' the per-department errors. If that file already exists the replicate is
-#' skipped, which is what makes a multi-hour run resumable. Errors are caught
-#' and cached as a failure row so one bad replicate can't kill the run.
+#' Writes `<run_dir>/seed_<seed>.rds` holding the one-row statistics summary,
+#' the per-department errors, and enough provenance to interpret them later. If
+#' that file already exists the replicate is skipped, which is what makes a long
+#' run resumable. Errors are caught and cached as a failure row so one bad
+#' replicate can't kill the run.
 #'
-#' @param i Replicate index
-run_rep = function(i) {
-      cache_file = path(cache_dir, sprintf('rep_%04d', i), ext = 'rds')
+#' @param seed Integer seed identifying this replicate
+run_rep = function(seed) {
+      cache_file = path(run_dir, glue('seed_{seed}'), ext = 'rds')
 
       if (file_exists(cache_file)) {
-            return(invisible(read_rds(cache_file)))
+            return(invisible(NULL))
       }
+
+      ## Provenance carried in every payload, so results from different model
+      ## versions and configurations can be bound together and faceted
+      provenance = list(
+            seed = seed,
+            base_seed = base_seed,
+            model_id = as.character(model_id),
+            config_id = as.character(config_id),
+            cmdstan_version = cmdstan_version(),
+            run_at = Sys.time()
+      )
 
       result = tryCatch(
             {
-                  sim_data = simulate_once(rep_seeds[i])
+                  sim_data = simulate_once(seed)
 
-                  fit = model$sample(
+                  ## Each worker is a fresh R session and needs its own handle
+                  ## to the executable. Compilation already happened in the
+                  ## parent, so this is a fast up-to-date check, and the R6
+                  ## model object never has to cross the worker boundary.
+                  fit = cmdstan_model(stan_file)$sample(
                         data = build_data_list(sim_data),
-                        seed = rep_seeds[i],
-                        chains = 4,
-                        parallel_chains = 4,
-                        iter_sampling = 2000,
-                        adapt_delta = .9,
+                        seed = seed,
+                        chains = chains_per_rep,
+                        parallel_chains = chains_per_rep,
+                        iter_sampling = iter_sampling,
+                        adapt_delta = adapt_delta,
                         refresh = 0,
                         show_messages = FALSE,
                         ## Metropolis-rejection notices fire routinely during
-                        ## warmup and would flood a 500-replicate run
+                        ## warmup and would flood a many-replicate run
                         show_exceptions = FALSE
                   )
 
@@ -324,50 +436,105 @@ run_rep = function(i) {
 
                   list(
                         stats = quality_stats(err_df, fit) |>
-                              mutate(rep = i, seed = rep_seeds[i], error = NA_character_),
-                        errors = mutate(err_df, rep = i)
+                              mutate(!!!provenance, error = NA_character_),
+                        errors = mutate(err_df, seed = seed),
+                        config = sim_config
                   )
             },
             error = function(e) {
-                  cli_alert_danger('Replicate {i} failed: {conditionMessage(e)}')
+                  cli_alert_danger(
+                        'Replicate with seed {seed} failed: {conditionMessage(e)}'
+                  )
                   list(
-                        stats = tibble(
-                              rep = i,
-                              seed = rep_seeds[i],
-                              error = conditionMessage(e)
-                        ),
-                        errors = NULL
+                        stats = as_tibble(provenance) |>
+                              mutate(error = conditionMessage(e)),
+                        errors = NULL,
+                        config = sim_config
                   )
             }
       )
 
       write_rds(result, cache_file, compress = 'gz')
-      invisible(result)
+      ## Nothing is returned across the worker boundary: results are collected
+      ## from the cache afterwards, so the parent stays small no matter how
+      ## many replicates run
+      invisible(NULL)
 }
 
 # Run the study ----
 cli_h1('Running {n_reps} replicates')
-cli_alert_info('Cache directory: {cache_dir}')
 cli_alert_info(
-      '{sum(file_exists(path(cache_dir, sprintf("rep_%04d", seq_len(n_reps)), ext = "rds")))} of {n_reps} already cached'
+      '{sum(file_exists(path(run_dir, glue("seed_{rep_seeds}"), ext = "rds")))} of {n_reps} already cached'
 )
 
-pb = cli_progress_bar('Replicates', total = n_reps)
-walk(seq_len(n_reps), \(i) {
-      run_rep(i)
-      cli_progress_update(id = pb)
-})
-cli_progress_done(id = pb)
+## `chunk_size = 1` hands out one replicate at a time, so a worker that draws a
+## slow fit doesn't hold up a queue of its own. `seed = TRUE` quiets furrr's
+## parallel-RNG warning; the actual seeding is explicit, via `rep_seeds`.
+future_walk(
+      rep_seeds,
+      run_rep,
+      .options = furrr_options(
+            seed = TRUE,
+            chunk_size = 1,
+            globals = c(
+                  'run_rep',
+                  'simulate_once',
+                  'build_data_list',
+                  'theta_errors',
+                  'quality_stats',
+                  'unbalance_pop',
+                  'draw_sample',
+                  'run_dir',
+                  'stan_file',
+                  'sim_config',
+                  'base_seed',
+                  'model_id',
+                  'config_id',
+                  'chains_per_rep',
+                  'iter_sampling',
+                  'adapt_delta',
+                  'intercept',
+                  'demo_effects',
+                  'demo_dist',
+                  'resp_rates',
+                  'climate_effect',
+                  'frame_n'
+            ),
+            packages = c(
+                  'dplyr',
+                  'tidyr',
+                  'tibble',
+                  'stringr',
+                  'readr',
+                  'purrr',
+                  'fs',
+                  'squidSim',
+                  'cmdstanr',
+                  'posterior',
+                  'assertthat',
+                  'cli',
+                  'glue'
+            )
+      ),
+      .progress = TRUE
+)
+
+## Shut the worker sessions down; everything below runs in the parent
+plan(sequential)
 
 # Collect results ----
 cli_h1('Collecting results')
 
-results = dir_ls(cache_dir, glob = '*.rds') |>
+## Every cached replicate for this model and configuration, not just the
+## `n_reps` seeds this run was asked for: they're all valid draws from the same
+## design, and more of them is strictly better for the Monte Carlo estimates.
+## `base_seed` is recorded per replicate if you need to filter.
+results = dir_ls(run_dir, regexp = 'seed_[0-9]+[.]rds$') |>
       map(read_rds)
 
 stats_df = map(results, 'stats') |>
       list_rbind() |>
-      arrange(rep)
+      arrange(seed)
 
 theta_df = map(results, 'errors') |>
       list_rbind()
@@ -419,8 +586,8 @@ stat_targets = tibble(
       mutate(stat = factor(stat_labels[stat], levels = stat_labels))
 
 stats_long = stats_ok |>
-      select(rep, all_of(names(stat_labels))) |>
-      pivot_longer(!rep, names_to = 'stat', values_to = 'value') |>
+      select(seed, all_of(names(stat_labels))) |>
+      pivot_longer(!seed, names_to = 'stat', values_to = 'value') |>
       mutate(stat = factor(stat_labels[stat], levels = stat_labels))
 
 ## 1. Distribution of each quality statistic across replicates
@@ -444,7 +611,10 @@ plot_dist = ggplot(stats_long, aes(value)) +
             title = glue(
                   'Recovery quality across {nrow(stats_ok)} replicates'
             ),
-            subtitle = 'Red: nominal value. Dashed: mean across replicates.'
+            subtitle = glue(
+                  'Red: nominal value. Dashed: mean across replicates. ',
+                  '{model_id}-{config_id}'
+            )
       )
 plot_dist
 
@@ -464,7 +634,10 @@ coverage_df = stats_ok |>
 
 plot_coverage = ggplot(coverage_df, aes(estimate, '')) +
       geom_vline(xintercept = .90, color = '#d73027', linewidth = 1) +
-      geom_pointrange(aes(xmin = conf_low, xmax = conf_high), color = '#2166ac') +
+      geom_pointrange(
+            aes(xmin = conf_low, xmax = conf_high),
+            color = '#2166ac'
+      ) +
       labs(
             x = 'Mean 90% interval coverage (±1.96 Monte Carlo SE)',
             y = NULL,
@@ -474,7 +647,10 @@ plot_coverage = ggplot(coverage_df, aes(estimate, '')) +
 plot_coverage
 
 ## 3. Precision against bias: are wide intervals buying the coverage?
-plot_precision = ggplot(stats_ok, aes(mean_err, median_width, fill = coverage)) +
+plot_precision = ggplot(
+      stats_ok,
+      aes(mean_err, median_width, fill = coverage)
+) +
       geom_vline(xintercept = 0, linetype = 'dashed') +
       geom_point(shape = 21, size = 2, stroke = .3, color = 'grey30') +
       scale_fill_gradient2(
@@ -513,7 +689,11 @@ walk2(
       c('quality_dist', 'coverage', 'precision', 'pooled_error'),
       \(p, nm) {
             ggsave(
-                  path(out_dir, glue('sim_reps_{nm}'), ext = 'png'),
+                  path(
+                        out_dir,
+                        glue('sim_reps_{model_id}-{config_id}_{nm}'),
+                        ext = 'png'
+                  ),
                   plot = p,
                   width = 8,
                   height = 6,
