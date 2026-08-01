@@ -142,7 +142,7 @@ count(dataf_sframe, dept) |>
       count(n, name = 'nn')
 
 ## Department Ns
-dept_sframe = count(dataf_sframe, dept, name = 'dept_tot') |>
+dept_sframe = count(dataf_sframe, state, dept, name = 'dept_tot') |>
       mutate(dept = as.integer(dept)) |>
       arrange(dept)
 
@@ -185,7 +185,7 @@ data_list = list(
       state = as.integer(dataf$state),
       dept = as.integer(dataf$dept),
       demo = as.integer(as.factor(dataf$demo)),
-      dept_state = as.integer(distinct(dataf_sframe, dept, state)$state),
+      dept_state = as.integer(dept_sframe$state),
       n_frame = dept_sframe$dept_tot,
       n_resp = dept_samp$dept_resp
 )
