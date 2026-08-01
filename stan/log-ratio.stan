@@ -154,6 +154,7 @@ model {
   u_raw ~ normal(0, 2);
   
   // NB: In development, sigmas for state and dept needed to be much flatter than sigma to avoid pulling extreme values in too much
+  // The stan compiler will send up warnings about "not unit scale"
   sigma ~ exponential(.1);
   sigma_state ~ exponential(.001);
   sigma_dept ~ exponential(.001);
@@ -178,8 +179,8 @@ model {
   // Demographic distributions
   // =========================
   // Armchair prior: the field is 60% cis men, 35% cis women, 5% TNB
-  // (Or would be, without climate effects)
-  // The coefficient kappa (20) controls the variance of the samples, but also the modal value of the components. If kappa * alpha_i < 1, the modal value is 0 and HMC has a lot of issues exploring the joint distribution. So 20 is the smallest value and creates the least informative prior. 
+  // (Or would be, without climate effects. Note that this means pi_field estimates *cannot* be interpreted as estimates of the actual field demographics!)
+  // The coefficient kappa (20) controls the variance of the samples, but also the modal value of the components. If kappa * alpha_i < 1, the modal value is 0 and HMC has a lot of issues exploring the joint distribution (bad E-BFMI and R-hat problems). So 20 is the smallest value and creates the least informative prior. 
   pi_field ~ dirichlet(20 * [0.6, 0.35, 0.05]');
   
   // Climate effect on demographic distribution
@@ -197,6 +198,7 @@ model {
   rho ~ beta(1, 1);
   
   // Likelihood for total number of responses from the department
+  // Because this sits just above gamma_dept, it was very useful for untangling gamma_dept from rho and pi_dept
   for (d in 1 : n_depts) {
     n_resp[d] ~ binomial(n_frame[d], dot_product(rho, pi_dept[d]));
   }
