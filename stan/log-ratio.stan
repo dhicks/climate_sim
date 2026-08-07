@@ -71,7 +71,7 @@ parameters {
   // beta controls the magnitude of the effect; theta_star is the point where the effect goes from positive to negative: beta * (theta[d] - theta_star)
   real<lower=0> beta;
   // For development, theta_star is pinned to 0 in `transformed parameters`
-  //real theta_star; 
+  real theta_star;
   
   // Response rates by demographic group
   vector<lower=0, upper=1>[n_demo_cats] rho;
@@ -80,7 +80,7 @@ transformed parameters {
   // Climate effects parameters
   // Set their values here for testing and development purposes
   //real beta = 0.5; // for testing, force beta = 0.5
-  real theta_star = 0; // for development, force theta_star = 0
+  //real theta_star = 0; // for development, force theta_star = 0
   
   // ========================
   // Contributions to climate
@@ -185,7 +185,7 @@ model {
   
   // Climate effect on demographic distribution
   beta ~ normal(0, 0.5);
-  //theta_star ~ normal(0, 2); // TODO: adjust scale to actual data
+  theta_star ~ normal(0, 2); // TODO: adjust scale to actual data
   
   // Department deviations from pi_field, and their scales
   z_Bd ~ std_normal();
