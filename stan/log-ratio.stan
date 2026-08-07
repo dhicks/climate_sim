@@ -15,7 +15,7 @@ data {
   array[N] int<lower=1, upper=n_depts> dept;
   array[N] int<lower=1, upper=n_demo_cats> demo;
   
-  // Survey response: report climate score
+  // Survey response: reported climate score
   vector[N] c_rep;
   
   // Nesting: which state each department belongs to
@@ -92,7 +92,7 @@ transformed parameters {
   // ==================================
   // Demographic group systematic error
   // ==================================
-  // The reference group for modeling fitting (cis men) is defined as having 0 error; 
+  // The reference group for model fitting (cis men) is defined as having 0 error; 
   // The unbiased group (TNB) is indexed *last* (u[n_demo_cats]) and this is added to theta (climate)
   vector[n_demo_cats] u; // demographic group systematic error
   u[1] = 0;
