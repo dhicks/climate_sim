@@ -40,7 +40,7 @@ resp_rates = c('demoA' = .1, 'demoB' = .2, 'demoC' = .95)
 climate_effect = c(0, 0, .5)
 
 ## Study settings
-n_reps = 50 ## how many simulation runs
+n_reps = 100 ## how many simulation runs
 frame_n = 5000 ## size of the sampling frame in each run
 base_seed = 20260801
 
@@ -54,7 +54,7 @@ adapt_delta = .9
 
 cache_dir = here('sim_reps')
 out_dir = here('out')
-stan_file = here('stan', 'dirichlet.stan')
+stan_file = here('stan', 'log-ratio.stan')
 dir_create(c(cache_dir, out_dir))
 
 ## Everything other than the model and the seed that determines a replicate's result. Hashed into the cache directory name, so changing any of these starts a fresh cache. Anything added that affects results must be listed here.

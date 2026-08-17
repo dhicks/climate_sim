@@ -1,3 +1,9 @@
 scratch/
 sim_reps/
 out/
+
+# cmdstanr compiles each model to an extensionless binary next to its source.
+# Git has no "no extension" pattern, so ignore everything in stan/ and allow
+# back the files that should be tracked.
+stan/*
+!stan/*.stan
